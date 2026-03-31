@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bihari Bites | Clean Street Food</title>
+  <style>
+    /* CSS Variables for Color Palette */
+    :root {
+      --primary: #D32F2F; /* Bold Brand Red */
+      --primary-light: #FFEBEE;
+      --bg-color: #F9F9F9;
+      --text-main: #333333;
+      --text-muted: #666666;
+      --white: #FFFFFF;
+      --border-color: #E0E0E0;
+    }
+
+    /* Reset & Base Styles */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      padding-top: 60px; 
+      padding-bottom: 90px; 
+    }
+
+    /* Header */
+    header {
+      position: fixed; top: 0; left: 0; width: 100%;
+      background: var(--white);
+      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 15px 20px;
+      z-index: 1000;
+    }
+    .brand-name { font-size: 1.4rem; font-weight: 800; color: var(--primary); }
+    .cart-icon-wrapper { position: relative; font-size: 1.5rem; cursor: pointer; }
+    .cart-count {
+      position: absolute; top: -5px; right: -10px;
+      background: var(--primary); color: var(--white);
+      font-size: 0.75rem; font-weight: bold;
+      padding: 2px 6px; border-radius: 50%;
+    }
+
+    /* Hero Section */
+    .hero {
+      background-color: var(--primary); 
+      background-image: linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)), url('logo.jpg');
+      background-size: contain; 
+      background-position: center;
+      background-repeat: no-repeat;
+      padding: 40px 20px; 
+      text-align: center;
+    }
+    .hero h1 { 
+      font-size: 1.8rem; margin-bottom: 15px; color: var(--white);
+      text-shadow: 1px 1px 3px rgba(0,0,0,0.5); 
+    }
+    .trust-badges { display: flex; flex-direction: column; gap: 10px; align-items: center; }
+    .badge {
+      background: rgba(255, 255, 255, 0.95); color: var(--primary);
+      border: 1px solid var(--primary); padding: 6px 12px; border-radius: 20px;
+      font-size: 0.85rem; font-weight: 700; box-shadow: 0 2px 5px rgba(0,0,0,0.15);
+    }
+
+    /* Menu Section */
+    .menu-container { padding: 20px; max-width: 600px; margin: 0 auto; }
+    .category-group { margin-bottom: 30px; }
+    .category-title {
+      font-size: 1.2rem; color: var(--primary); border-bottom: 2px solid var(--primary);
+      padding-bottom: 5px; margin-bottom: 15px;
+    }
+    .menu-item {
+      background: var(--white); border-radius: 10px; padding: 15px; margin-bottom: 15px;
+      display: flex; align-items: center; gap: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+    .item-image {
+      width: 75px; height: 75px; border-radius: 8px; object-fit: cover; flex-shrink: 0; background-color: #EEEEEE;
+    }
+    .item-details { flex-grow: 1; }
+    .item-details h3 { font-size: 1.05rem; margin-bottom: 2px; }
+    .item-details .hindi-name { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 6px; }
+    .item-details .price { font-weight: 700; color: var(--text-main); }
+    
+    /* Quantity Controls */
+    .action-container { flex-shrink: 0; min-width: 80px; display: flex; justify-content: flex-end; }
+    .add-btn-initial {
+      background: var(--primary-light); color: var(--primary); border: 1px solid var(--primary);
+      padding: 8px 20px; border-radius: 8px; font-weight: bold; cursor: pointer; transition: 0.2s;
+    }
+    .add-btn-initial:active { background: var(--primary); color: var(--white); }
+    
+    .qty-controls {
+      display: flex; align-items: center; border: 1px solid var(--primary); border-radius: 8px; overflow: hidden; height: 36px;
+    }
+    .qty-btn {
+      background: var(--primary-light); color: var(--primary); border: none; width: 30px; height: 100%;
+      font-size: 1.2rem; font-weight: bold; cursor: pointer; display: flex; justify-content: center; align-items: center;
+    }
+    .qty-btn:active { background: var(--primary); color: var(--white); }
+    .qty-val {
+      width: 30px; text-align: center; font-weight: 700; font-size: 0.95rem; background: var(--white); height: 100%; display: flex; justify-content: center; align-items: center;
+    }
+
+    /* Sticky Banner - Updated to act as a trigger */
+    .cart-banner {
+      position: fixed; bottom: 15px; left: 50%; transform: translate(-50%, 150%);
+      width: calc(100% - 40px); max-width: 560px;
+      background: var(--primary); color: var(--white);
+      box-shadow: 0 4px 15px rgba(211, 47, 47, 0.4);
+      padding: 15px 20px; border-radius: 12px;
+      display: flex; justify-content: space-between; align-items: center;
+      cursor: pointer; font-weight: 700; font-size: 1.1rem;
+      transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      z-index: 1000;
+    }
+    .cart-banner.visible { transform: translate(-50%, 0); }
+    .cart-banner span { display: flex; align-items: center; gap: 8px; }
+
+    /* Cart Modal (Bottom Sheet style) */
+    .modal-overlay {
+      position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.6); z-index: 2000;
+      display: none; justify-content: center; align-items: flex-end;
+      opacity: 0; transition: opacity 0.3s ease;
+    }
+    .modal-overlay.active { display: flex; opacity: 1; }
+    .modal-content {
+      background: var(--white); width: 100%; max-width: 600px;
+      max-height: 85vh; border-radius: 20px 20px 0 0;
+      display: flex; flex-direction: column;
+      transform: translateY(100%); transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1);
+    }
+    .modal-overlay.active .modal-content { transform: translateY(0); }
+    
+    .modal-header {
+      padding: 20px; border-bottom: 1px solid var(--border-color);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .modal-header h2 { font-size: 1.3rem; color: var(--text-main); }
+    .close-btn { background: none; border: none; font-size: 1.5rem; color: var(--text-muted); cursor: pointer; padding: 5px; }
+    
+    .modal-body { padding: 20px; overflow-y: auto; flex-grow: 1; }
+    .modal-cart-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-bottom: 15px; margin-bottom: 15px; border-bottom: 1px dashed var(--border-color);
+    }
+    .modal-item-info h4 { font-size: 1rem; margin-bottom: 4px; }
+    .modal-item-info p { font-size: 0.85rem; color: var(--text-muted); }
+    .modal-item-price { font-weight: 700; width: 60px; text-align: right; }
+    
+    .modal-footer { padding: 20px; border-top: 1px solid var(--border-color); background: var(--bg-color); }
+    .grand-total-row { display: flex; justify-content: space-between; font-size: 1.2rem; font-weight: 800; margin-bottom: 15px; }
+    .checkout-btn {
+      width: 100%; background: #25D366; /* WhatsApp Green */
+      color: var(--white); border: none; padding: 15px; border-radius: 10px;
+      font-size: 1.1rem; font-weight: 700; cursor: pointer;
+      display: flex; justify-content: center; align-items: center; gap: 8px;
+    }
+
+    footer { text-align: center; padding: 20px; color: var(--text-muted); font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand-name">Bihari Bites</div>
+    <div class="cart-icon-wrapper" onclick="openCartModal()">
+      🛒 <span class="cart-count" id="header-cart-count">0</span>
+    </div>
+  </header>
+
+  <section class="hero">
+    <h1>Authentic Taste, Safely Made.</h1>
+    <div class="trust-badges">
+      <div class="badge">✅ FSSAI Certified - Clean Street Food Hub</div>
+      <div class="badge">🌾 100% Whole Wheat (Atta)</div>
+      <div class="badge">🛢️ Cooked in Rice Bran & Cold-Pressed Mustard Oil</div>
+      <div class="badge">🚫 No Maida, No Palm Oil</div>
+    </div>
+  </section>
+
+  <main class="menu-container" id="menu-container">
+    </main>
+
+  <footer>
+    <p>📍 Opposite CIVIL COURT, Mirchaibari, Katihar, Bihar.</p>
+    <p>📞 +91-7004244589</p>
+  </footer>
+
+  <div class="cart-banner" id="cart-banner" onclick="openCartModal()">
+    <span id="banner-items">View Cart (0 Items)</span>
+    <span id="banner-total">₹0</span>
+  </div>
+
+  <div class="modal-overlay" id="cart-modal">
+    <div class="modal-content" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <h2>Your Cart</h2>
+        <button class="close-btn" onclick="closeCartModal()">✕</button>
+      </div>
+      <div class="modal-body" id="modal-item-list">
+        </div>
+      <div class="modal-footer">
+        <div class="grand-total-row">
+          <span>Grand Total</span>
+          <span id="modal-grand-total">₹0</span>
+        </div>
+        <button class="checkout-btn" onclick="checkoutWhatsApp()">
+          Checkout on WhatsApp
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const menuData = [
+      {
+        "category": "Paratha + Sabji",
+        "items": [
+          { "name": "Aloo Paratha (2pc)", "hindiName": "आलू पराठा", "price": 40, "image": "aloo_paratha.avif" },
+          { "name": "Paneer Paratha (2pc)", "hindiName": "पनीर पराठा", "price": 60, "image": "paneer_paratha.avif" }
+        ]
+      },
+      {
+        "category": "Indian Curries",
+        "items": [
+          { "name": "Matar Paneer (Half)", "hindiName": "मटर पनीर", "price": 50, "image": "matar_panner.avif" },
+          { "name": "Chicken Masala (2pc)", "hindiName": "चिकन मसाला", "price": 60, "image": "chicken_masala.jpg" }
+        ]
+      }
+    ];
+
+    // Central State
+    let cart = {};
+
+    // 1. Initial Menu Render
+    function renderMenu() {
+      const container = document.getElementById('menu-container');
+      container.innerHTML = ''; // clear if re-rendering
+      
+      menuData.forEach(categoryObj => {
+        const section = document.createElement('div');
+        section.className = 'category-group';
+        
+        const title = document.createElement('h2');
+        title.className = 'category-title';
+        title.textContent = categoryObj.category;
+        section.appendChild(title);
+
+        categoryObj.items.forEach(item => {
+          const itemId = item.name.replace(/[^a-zA-Z0-9]/g, '').toLowerCase();
+          
+          const itemDiv = document.createElement('div');
+          itemDiv.className = 'menu-item';
+          itemDiv.innerHTML = `
+            <img src="${item.image}" alt="${item.name}" class="item-image" loading="lazy">
+            <div class="item-details">
+              <h3>${item.name}</h3>
+              <div class="hindi-name">${item.hindiName}</div>
+              <div class="price">₹${item.price}</div>
+            </div>
+            <div class="action-container" id="controls-${itemId}">
+              </div>
+          `;
+          section.appendChild(itemDiv);
+        });
+        container.appendChild(section);
+      });
+
+      // Populate buttons based on current state
+      updateItemControls();
+    }
+
+    // 2. Dynamic Component Updater for Menu Items
+    function updateItemControls() {
+      menuData.forEach(cat => cat.items.forEach(item => {
+        const itemId = item.name.replace(/[^a-zA-Z0-9]/g, '').toLowerCase();
+        const container = document.getElementById(`controls-${itemId}`);
+        const currentQty = cart[itemId] ? cart[itemId].qty : 0;
+
+        if (currentQty === 0) {
+          container.innerHTML = `<button class="add-btn-initial" onclick="updateCart('${itemId}', '${item.name}', ${item.price}, 1)">ADD</button>`;
+        } else {
+          container.innerHTML = `
+            <div class="qty-controls">
+              <button class="qty-btn" onclick="updateCart('${itemId}', '${item.name}', ${item.price}, -1)">-</button>
+              <div class="qty-val">${currentQty}</div>
+              <button class="qty-btn" onclick="updateCart('${itemId}', '${item.name}', ${item.price}, 1)">+</button>
+            </div>
+          `;
+        }
+      }));
+    }
+
+    // 3. Core Cart Logic
+    function updateCart(id, name, price, change) {
+      if (!cart[id]) {
+        cart[id] = { name: name, price: price, qty: 0 };
+      }
+      
+      cart[id].qty += change;
+      
+      // Remove item if qty drops to 0
+      if (cart[id].qty <= 0) {
+        delete cart[id];
+      }
+      
+      // Sync UI across app
+      updateItemControls();
+      updateGlobalUI();
+      
+      // If modal is currently open, refresh its contents
+      if (document.getElementById('cart-modal').classList.contains('active')) {
+        renderModalContents();
+      }
+    }
+
+    function updateGlobalUI() {
+      let totalQty = 0;
+      let totalPrice = 0;
+
+      for (const id in cart) {
+        totalQty += cart[id].qty;
+        totalPrice += cart[id].price * cart[id].qty;
+      }
+
+      // Update Header
+      document.getElementById('header-cart-count').textContent = totalQty;
+
+      // Update Sticky Banner
+      document.getElementById('banner-items').textContent = `View Cart (${totalQty} Item${totalQty > 1 ? 's' : ''})`;
+      document.getElementById('banner-total').textContent = `₹${totalPrice}`;
+
+      const banner = document.getElementById('cart-banner');
+      if (totalQty > 0) {
+        banner.classList.add('visible');
+      } else {
+        banner.classList.remove('visible');
+        closeCartModal(); // Auto-close modal if emptied
+      }
+    }
+
+    // 4. Modal Logic
+    function openCartModal() {
+      if (Object.keys(cart).length === 0) return; // Prevent opening if empty
+      renderModalContents();
+      document.getElementById('cart-modal').classList.add('active');
+    }
+
+    function closeCartModal() {
+      document.getElementById('cart-modal').classList.remove('active');
+    }
+
+    function renderModalContents() {
+      const list = document.getElementById('modal-item-list');
+      list.innerHTML = '';
+      let grandTotal = 0;
+
+      for (const id in cart) {
+        const item = cart[id];
+        const subtotal = item.price * item.qty;
+        grandTotal += subtotal;
+
+        list.innerHTML += `
+          <div class="modal-cart-item">
+            <div class="modal-item-info">
+              <h4>${item.name}</h4>
+              <p>₹${item.price} x ${item.qty}</p>
+            </div>
+            
+            <div class="qty-controls" style="height: 30px; margin: 0 10px;">
+              <button class="qty-btn" onclick="updateCart('${id}', '${item.name}', ${item.price}, -1)">-</button>
+              <div class="qty-val">${item.qty}</div>
+              <button class="qty-btn" onclick="updateCart('${id}', '${item.name}', ${item.price}, 1)">+</button>
+            </div>
+
+            <div class="modal-item-price">₹${subtotal}</div>
+          </div>
+        `;
+      }
+
+      document.getElementById('modal-grand-total').textContent = `₹${grandTotal}`;
+    }
+
+    // Close modal if user clicks outside the white box
+    document.getElementById('cart-modal').addEventListener('click', closeCartModal);
+
+    // 5. WhatsApp Checkout
+    function checkoutWhatsApp() {
+      let totalPrice = 0;
+      let message = "Hello Bihari Bites! I would like to order:\n";
+      
+      for (const id in cart) {
+        const item = cart[id];
+        message += `\n${item.qty}x ${item.name} - ₹${item.price * item.qty}`;
+        totalPrice += item.price * item.qty;
+      }
+      
+      message += `\n\nTotal: ₹${totalPrice}\n\nDelivery Address: [I will type my address here]`;
+
+      const encodedMessage = encodeURIComponent(message);
+      const phoneNumber = "917004244589";
+      const whatsappURL = `https://wa.me/${phoneNumber}?text=${encodedMessage}`;
+
+      window.open(whatsappURL, '_blank');
+    }
+
+    // Init
+    window.onload = renderMenu;
+  </script>
+</body>
+</html>
